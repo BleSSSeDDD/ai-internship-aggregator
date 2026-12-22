@@ -1,24 +1,10 @@
-# InternHub — rewritten frontend
+# InternHub
 
-## Что добавлено
-- swipe + list + liked + history + dashboard
-- glassmorphism modal
-- confetti, particles background, skeleton loader
-- localStorage для лайков, пропусков, фильтров, темы
-- match score по techStack
-- push-уведомления о дедлайнах
-- PWA manifest + service worker
+Интерфейс агрегатора стажировок на React и Vite. Для локальной разработки нужен запущенный [API](../README.md).
 
-## Запуск локально
-```bash
-npm install
-npm start
+```sh
+npm ci
+VITE_API_URL=http://localhost:8081 npm run dev
 ```
 
-## Запуск в Docker
-```bash
-docker-compose up --build
-```
-
-По умолчанию фронтенд ходит в backend по:
-`http://host.docker.internal:8082/api/internship/`
+Открыть [localhost:3000](http://localhost:3000). Сборка — `npm run build`.
