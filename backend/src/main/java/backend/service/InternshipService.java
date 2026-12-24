@@ -17,9 +17,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -71,38 +71,28 @@ public class InternshipService {
     @Transactional
     public List<InternshipEntity> saveBatch(List<CompanyInternship> batch) {
 
-        Map<String, CompanyEntity> companies = batch.stream()
-                .map(CompanyInternship::getCompanyName)
-                .distinct()
-                .collect(Collectors.toMap(
-                        name -> name,
-                        name -> companyService.findOrCreateCompany(
-                                batch.stream().filter(c -> c.getCompanyName().equals(name)).findFirst().get()
-                        )
-                ));
-
-        List<InternshipEntity> internships = new ArrayList<>();
+        record Position(String company, String name) {}
+        Map<String, CompanyEntity> companies = new HashMap<>();
+        Map<Position, InternshipEntity> internships = new LinkedHashMap<>();
         for (CompanyInternship ci : batch) {
-            CompanyEntity company = companies.get(ci.getCompanyName());
-            internshipRepository.findByCompanyAndPositionName(company, ci.getPositionName())
-                    .ifPresentOrElse(
-                            internships::add,
-                            () -> internships.add(buildInternship(ci, company))
-                    );
+            String name = ci.getCompanyName().toUpperCase(Locale.ROOT);
+            CompanyEntity company = companies.computeIfAbsent(name, key -> companyService.findOrCreateCompany(ci));
+            Position position = new Position(name, ci.getPositionName());
+            internships.computeIfAbsent(position, key ->
+                    internshipRepository.findByCompanyAndPositionName(company, key.name())
+                            .orElseGet(() -> buildInternship(ci, company)));
         }
 
-        return internshipRepository.saveAll(internships);
+        return internshipRepository.saveAll(new ArrayList<>(internships.values()));
     }
 
+    @Transactional(readOnly = true)
     public Page<InternshipDTO> getInternships(int page, int size) {
-        Pageable pageable = PageRequest.of(page, size);
-        Page<InternshipEntity> internshipEntityPage;
-
-        internshipEntityPage =  internshipRepository.findAll(pageable);
-
-        return internshipEntityPage.map(internshipMapper::toDTO);
+        Pageable pageable = PageRequest.of(page, size, Sort.by("id"));
+        return internshipRepository.findAll(pageable).map(internshipMapper::toDTO);
     }
 
+    @Transactional(readOnly = true)
     public Page<InternshipDTO> searchInternships(
             Set<String> tech,
             Integer minSalary,
@@ -111,12 +101,12 @@ public class InternshipService {
             int page,
             int size
     ) {
-        Pageable pageable = PageRequest.of(page, size);
+        Pageable pageable = PageRequest.of(page, size, Sort.by("id"));
 
         Specification<InternshipEntity> specification = Specification.unrestricted();
 
         if (tech != null && !tech.isEmpty()) {
-            specification = specification.and(InternshipSpecifications.hasTechnologys(tech));
+            specification = specification.and(InternshipSpecifications.hasTechnologies(tech));
         }
 
         if (minSalary != null) {
@@ -128,14 +118,10 @@ public class InternshipService {
         }
 
         if (companyName != null && !companyName.isBlank()) {
-            specification = specification.and(InternshipSpecifications.hasCompanyName(companyName.toUpperCase()));
+            specification = specification.and(InternshipSpecifications.hasCompanyName(companyName));
         }
 
-        Page<InternshipEntity> foundInternships = internshipRepository.findAll(specification, pageable);
-
-        log.info("Find All is good" + foundInternships.getTotalElements());
-
-        return foundInternships.map(internshipMapper::toDTO);
+        return internshipRepository.findAll(specification, pageable).map(internshipMapper::toDTO);
     }
 
     public List<AllTechDTO> getAllTech() {

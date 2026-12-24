@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Locale;
 import java.util.UUID;
 
 @Service
@@ -20,12 +21,12 @@ public class CompanyService {
     public CompanyEntity findOrCreateCompany(CompanyInternship proto) {
         companyRepository.insertIfNotExists(
                 UUID.randomUUID(),
-                proto.getCompanyName().toUpperCase(),
+                proto.getCompanyName().toUpperCase(Locale.ROOT),
                 proto.getSourceUrl(),
                 proto.getSourceSite()
         );
 
-        return companyRepository.findByCompanyName(proto.getCompanyName().toUpperCase())
+        return companyRepository.findByCompanyName(proto.getCompanyName().toUpperCase(Locale.ROOT))
                 .orElseThrow(() ->
                         new RuntimeException("Company with name " + proto.getCompanyName() + " not found"));
     }
@@ -41,7 +42,7 @@ public class CompanyService {
     private void insertIfNotExists(CompanyInternship proto) {
         companyRepository.insertIfNotExists(
                 UUID.randomUUID(),
-                proto.getCompanyName().toUpperCase(),
+                proto.getCompanyName().toUpperCase(Locale.ROOT),
                 proto.getSourceUrl(),
                 proto.getSourceSite()
         );

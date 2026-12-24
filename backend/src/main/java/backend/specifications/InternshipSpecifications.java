@@ -7,6 +7,7 @@ import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
 
+import java.util.Locale;
 import java.util.Set;
 
 public class InternshipSpecifications {
@@ -16,12 +17,10 @@ public class InternshipSpecifications {
             return null;
         }
 
-
-
         return (root, query, cb) ->
                 cb.like(
-                        root.get("location"),
-                        "%" + location.trim() + "%"
+                        cb.lower(root.get("location")),
+                        "%" + location.trim().toLowerCase(Locale.ROOT) + "%"
                 );
     }
 
@@ -36,7 +35,7 @@ public class InternshipSpecifications {
 
             return cb.like(
                     join.get("companyName"),
-                    "%" + companyName.trim().toUpperCase() + "%"
+                    "%" + companyName.trim().toUpperCase(Locale.ROOT) + "%"
             );
         };
     }
@@ -50,7 +49,7 @@ public class InternshipSpecifications {
                 cb.greaterThanOrEqualTo(root.get("minSalary"), salary);
     }
 
-    public static Specification<InternshipEntity> hasTechnologys(Set<String> technologies) {
+    public static Specification<InternshipEntity> hasTechnologies(Set<String> technologies) {
         if (technologies == null || technologies.isEmpty()) {
             return null;
         }
