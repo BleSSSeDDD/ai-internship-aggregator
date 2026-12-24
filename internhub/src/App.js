@@ -11,7 +11,7 @@ import Loader from './components/Loader';
 import GlassModal from './components/GlassModal';
 import ParticlesBackground from './components/ParticlesBackground';
 import ConfettiLayer from './components/ConfettiLayer';
-import { BASE_URL, fetchInternships } from './api';
+import { fetchInternships } from './api';
 import {
   notifyUpcomingDeadlines,
   readJson,
@@ -128,18 +128,16 @@ export default function App() {
       return next;
     });
 
-    setLiked((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) {
-        next.delete(id);
-        pushHistory({ type: 'unlike', label: `Убрано из избранного: ${name}` });
-        showToast(`Убрано: ${name}`, 'red');
-      } else {
-        next.add(id);
-        pushHistory({ type: 'like', label: `Добавлено в избранное: ${name}` });
-      }
-      return next;
-    });
+    const next = new Set(liked);
+    if (next.has(id)) {
+      next.delete(id);
+      pushHistory({ type: 'unlike', label: `Убрано из избранного: ${name}` });
+      showToast(`Убрано: ${name}`, 'red');
+    } else {
+      next.add(id);
+      pushHistory({ type: 'like', label: `Добавлено в избранное: ${name}` });
+    }
+    setLiked(next);
   };
 
   const markSkipped = (id, name) => {
@@ -191,17 +189,17 @@ export default function App() {
       setNotificationsEnabled(true);
       showToast('🔔 Уведомления о дедлайнах включены', 'green');
     } else if (permission === 'unsupported') {
-      showToast('Этот браузер не поддерживает Notification API', 'red');
+      showToast('Этот браузер не поддерживает уведомления', 'red');
     } else {
       showToast('Разрешение на уведомления не выдано', 'red');
     }
   };
 
   const quickStats = useMemo(() => ([
-    ['Реальных вакансий', internships.length],
+    ['Вакансий', internships.length],
     ['Лайков', liked.size],
     ['Пропусков', skipped.size],
-    ['Профильных скиллов', profileSkills.length]
+    ['Навыков', profileSkills.length]
   ]), [internships.length, liked.size, skipped.size, profileSkills.length]);
 
   if (loading) return <Loader />;
@@ -212,7 +210,7 @@ export default function App() {
         <div style={{ fontSize: 64 }}>🔌</div>
         <h2 style={{ fontSize: 22, fontWeight: 800 }}>Не удалось подключиться к серверу</h2>
         <p style={{ color: 'var(--muted)', textAlign: 'center' }}>
-          Убедитесь, что backend запущен на <code style={{ color: 'var(--cyan)' }}>{BASE_URL}</code>
+          Проверьте подключение и повторите попытку.
         </p>
         <p style={{ color: '#FF6B6B', fontSize: 13 }}>{error}</p>
         <button
@@ -301,14 +299,13 @@ export default function App() {
             internships={internships}
             liked={liked}
             skipped={skipped}
-            history={history}
             profileSkills={profileSkills}
           />
         )}
       </main>
 
       <div className="app-footer-note">
-        Backend берёт на себя компанию, локацию, технологию и зарплату. Локально остаются matches, история, модалка, swipe, быстрый поиск и вся визуальная аналитика.
+        Избранное, история и настройки хранятся в этом браузере.
       </div>
 
       <GlassModal

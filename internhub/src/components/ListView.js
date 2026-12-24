@@ -16,7 +16,7 @@ const defaultFilters = {
 };
 
 export default function ListView({ internships, liked, skipped, toggleLike, markSkipped, onOpenDetails, profileSkills, setProfileSkills }) {
-  const [filters, setFilters] = useState(() => readJson(STORAGE_KEYS.listFilters, defaultFilters));
+  const [filters, setFilters] = useState(() => ({ ...defaultFilters, ...readJson(STORAGE_KEYS.listFilters, {}) }));
   const [skillsInput, setSkillsInput] = useState(profileSkills.join(', '));
   const [techOptions, setTechOptions] = useState([]);
   const [backendResults, setBackendResults] = useState(internships);
@@ -43,10 +43,6 @@ export default function ListView({ internships, liked, skipped, toggleLike, mark
       .then(setTechOptions)
       .catch(() => setTechOptions([]));
     return () => controller.abort();
-  }, []);
-
-  useEffect(() => () => {
-    abortRef.current?.abort();
   }, []);
 
   const runBackendSearch = async () => {
@@ -81,6 +77,13 @@ export default function ListView({ internships, liked, skipped, toggleLike, mark
     }
   };
 
+  useEffect(() => {
+    if (filters.companyName || filters.location || filters.tech || filters.minSalary) {
+      runBackendSearch();
+    }
+    return () => abortRef.current?.abort();
+  }, []);
+
   const resetBackendSearch = () => {
     requestIdRef.current += 1;
     abortRef.current?.abort();
@@ -88,14 +91,7 @@ export default function ListView({ internships, liked, skipped, toggleLike, mark
     setBackendLoading(false);
     setBackendError('');
     setBackendResults(internships);
-    setFilters((prev) => ({
-      ...prev,
-      companyName: '',
-      location: '',
-      tech: '',
-      minSalary: 0,
-      quickText: ''
-    }));
+    setFilters(defaultFilters);
   };
 
   const filtered = useMemo(() => {
@@ -144,7 +140,7 @@ export default function ListView({ internships, liked, skipped, toggleLike, mark
       <div className="list-view__top">
         <div>
           <h1 className="section-title">Все стажировки</h1>
-          <p className="section-subtitle">Backend получает только то, что умеет фильтровать: компанию, локацию, технологию и мин. зарплату. Всё остальное — уже локально и без лишних запросов.</p>
+          <p className="section-subtitle">Выберите компанию, город, технологию или минимальную зарплату.</p>
         </div>
       </div>
 
@@ -165,7 +161,7 @@ export default function ListView({ internships, liked, skipped, toggleLike, mark
             <select value={filters.scope} onChange={(e) => setFilters((prev) => ({ ...prev, scope: e.target.value }))}>
               <option value="all">Все результаты</option>
               <option value="fresh">Только неразобранные</option>
-              <option value="liked">Только matches</option>
+              <option value="liked">Избранное</option>
               <option value="skipped">Только история</option>
             </select>
           </div>
@@ -185,7 +181,7 @@ export default function ListView({ internships, liked, skipped, toggleLike, mark
 
           <div className="search-actions">
             <button className="btn-primary" onClick={runBackendSearch} disabled={backendLoading}>
-              {backendLoading ? 'Ищу...' : 'Искать в backend'}
+              {backendLoading ? 'Ищу...' : 'Найти'}
             </button>
             <button className="btn-ghost" onClick={() => setFilters((prev) => ({ ...prev, advancedOpen: !prev.advancedOpen }))}>
               {filters.advancedOpen ? 'Скрыть поиск' : 'Другие параметры'}
@@ -196,7 +192,7 @@ export default function ListView({ internships, liked, skipped, toggleLike, mark
         {filters.advancedOpen && (
           <div className="search-shell__row search-shell__row--advanced">
             <div className="search-field">
-              <label>Локация (backend)</label>
+              <label>Локация</label>
               <input
                 type="text"
                 placeholder="Москва, Remote..."
@@ -206,7 +202,7 @@ export default function ListView({ internships, liked, skipped, toggleLike, mark
             </div>
 
             <div className="search-field">
-              <label>Технология (backend)</label>
+              <label>Технология</label>
               <select value={filters.tech} onChange={(e) => setFilters((prev) => ({ ...prev, tech: e.target.value }))}>
                 <option value="">Любая</option>
                 {techOptions.map((tech) => <option key={tech} value={tech}>{tech}</option>)}
@@ -214,7 +210,7 @@ export default function ListView({ internships, liked, skipped, toggleLike, mark
             </div>
 
             <div className="search-field search-field--grow">
-              <label>Быстрый локальный поиск</label>
+              <label>Поиск в результатах</label>
               <input
                 type="text"
                 placeholder="Название, описание, стек, город..."
@@ -246,7 +242,7 @@ export default function ListView({ internships, liked, skipped, toggleLike, mark
         <div className="search-shell__footer">
           <div className="active-filter-list">
             {activeBackendFilters.length === 0 ? (
-              <span className="active-filter-chip muted">Backend-фильтры не заданы</span>
+              <span className="active-filter-chip muted">Все вакансии</span>
             ) : activeBackendFilters.map((label) => (
               <span key={label} className="active-filter-chip">{label}</span>
             ))}
@@ -263,7 +259,7 @@ export default function ListView({ internships, liked, skipped, toggleLike, mark
       </div>
 
       <div className="intern-grid">
-        {filtered.length === 0 && <p className="empty-copy">Ничего не найдено — попробуйте ослабить backend-фильтры или очистить локальный поиск.</p>}
+        {filtered.length === 0 && <p className="empty-copy">Ничего не найдено. Измените условия или сбросьте фильтры.</p>}
         {filtered.map((intern) => {
           const color = getColor(intern.companyName);
           const emoji = getEmoji(intern.companyName);

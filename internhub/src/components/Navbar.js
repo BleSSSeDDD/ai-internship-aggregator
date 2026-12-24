@@ -4,7 +4,7 @@ import './Navbar.css';
 const tabs = [
   ['swipe', '🔥 Свайп'],
   ['list', '🔍 Список'],
-  ['liked', '❤️ Matches'],
+  ['liked', '❤️ Избранное'],
   ['history', '🕓 История'],
   ['dashboard', '📊 Дашборд']
 ];

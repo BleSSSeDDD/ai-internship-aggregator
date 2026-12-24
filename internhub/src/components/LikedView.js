@@ -10,8 +10,8 @@ export default function LikedView({ internships, liked, showToast, toggleLike, o
   return (
     <div className="liked-view">
       <div className="liked-view__header">
-        <h1 className="section-title">❤️ Matches</h1>
-        <p className="section-subtitle">Стажировки, которые прошли свайп вправо или были лайкнуты в списке. Система matches хранится локально и не теряется после перезапуска.</p>
+        <h1 className="section-title">❤️ Избранное</h1>
+        <p className="section-subtitle">Здесь собраны сохранённые стажировки.</p>
       </div>
 
       <div className="liked-stats">
