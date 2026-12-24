@@ -9,12 +9,24 @@ export default function GlassModal({ job, onClose, liked, toggleLike, profileSki
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="job-modal" onClick={(e) => e.stopPropagation()}>
-        <button className="job-modal__close" onClick={onClose}>✕</button>
+      <div
+        className="job-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="job-title"
+        onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }}
+      >
+        <button className="job-modal__close" aria-label="Закрыть" autoFocus onClick={onClose}>✕</button>
         <div className="job-modal__header">
           <div>
-            <h2>{job.positionName}</h2>
-            <p>{job.companyName} · {job.location}</p>
+            <h2 id="job-title">{job.positionName}</h2>
+            <p>{[job.companyName, job.location].filter(Boolean).join(' · ')}</p>
+            {job.sourceUrl && (
+              <a className="job-modal__source" href={job.sourceUrl} target="_blank" rel="noopener noreferrer">
+                Открыть вакансию ↗
+              </a>
+            )}
           </div>
           <div className="job-modal__actions">
             <span className={`status-badge ${deadline.tone}`}>{deadline.label}</span>

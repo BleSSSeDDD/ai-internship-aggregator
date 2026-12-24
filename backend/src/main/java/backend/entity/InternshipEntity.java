@@ -28,6 +28,9 @@ public class InternshipEntity {
     @Column(name = "position_name", nullable = false)
     private String positionName;
 
+    @Column(name = "source_url", columnDefinition = "text")
+    private String sourceUrl;
+
     @ElementCollection
     @CollectionTable(name = "internship_tech_stack", joinColumns = @JoinColumn(name = "internship_id"))
     @Column(name = "technology")

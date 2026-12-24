@@ -1,6 +1,5 @@
 package backend.dto;
 
-import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
@@ -8,6 +7,7 @@ public record InternshipDTO(
         UUID id,
         String positionName,
         String companyName,
+        String sourceUrl,
         Set<String> techStack,
         Integer minSalary,
         String location,

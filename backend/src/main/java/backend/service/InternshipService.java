@@ -53,6 +53,7 @@ public class InternshipService {
     private InternshipEntity buildInternship(CompanyInternship ci, CompanyEntity company) {
         InternshipEntity internship = new InternshipEntity();
         internship.setPositionName(ci.getPositionName());
+        internship.setSourceUrl(ci.getSourceUrl());
         internship.setTechStack(new HashSet<>(ci.getTechStackList()));
         internship.setMinSalary(ci.getMinSalary());
         internship.setLocation(ci.getLocation());
@@ -78,9 +79,12 @@ public class InternshipService {
             String name = ci.getCompanyName().toUpperCase(Locale.ROOT);
             CompanyEntity company = companies.computeIfAbsent(name, key -> companyService.findOrCreateCompany(ci));
             Position position = new Position(name, ci.getPositionName());
-            internships.computeIfAbsent(position, key ->
+            InternshipEntity internship = internships.computeIfAbsent(position, key ->
                     internshipRepository.findByCompanyAndPositionName(company, key.name())
                             .orElseGet(() -> buildInternship(ci, company)));
+            if ((internship.getSourceUrl() == null || internship.getSourceUrl().isBlank()) && !ci.getSourceUrl().isBlank()) {
+                internship.setSourceUrl(ci.getSourceUrl());
+            }
         }
 
         return internshipRepository.saveAll(new ArrayList<>(internships.values()));

@@ -22,6 +22,7 @@ class InternshipServiceTest {
         return CompanyInternship.newBuilder()
                 .setCompanyName(company)
                 .setPositionName(position)
+                .setSourceUrl("https://example.test/" + position)
                 .build();
     }
 
@@ -38,6 +39,8 @@ class InternshipServiceTest {
         ));
 
         assertEquals(List.of("Go", "QA"), jobs.stream().map(InternshipEntity::getPositionName).toList());
+        assertEquals("https://example.test/Go", jobs.get(0).getSourceUrl());
+        assertEquals("https://example.test/QA", jobs.get(1).getSourceUrl());
         verify(companies, times(1)).findOrCreateCompany(any());
         verify(repository, times(1)).findByCompanyAndPositionName(company, "Go");
     }
@@ -52,5 +55,6 @@ class InternshipServiceTest {
 
         var jobs = service.saveBatch(List.of(internship("Acme", "Go")));
         assertSame(saved, jobs.getFirst());
+        assertEquals("https://example.test/Go", saved.getSourceUrl());
     }
 }

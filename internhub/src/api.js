@@ -36,6 +36,15 @@ function makeFallbackId(item) {
     .replace(/^-+|-+$/g, '') || 'internship-fallback';
 }
 
+function sourceUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : '';
+  } catch {
+    return '';
+  }
+}
+
 function normalizeInternship(item) {
   return {
     id: item?.id ?? makeFallbackId(item),
@@ -54,7 +63,7 @@ function normalizeInternship(item) {
     applicationDeadline: item?.applicationDeadline || '',
     contactInfo: item?.contactInfo || '',
     experienceRequirements: item?.experienceRequirements || '',
-    sourceUrl: item?.sourceUrl || '',
+    sourceUrl: sourceUrl(item?.sourceUrl),
     sourceSite: item?.sourceSite || ''
   };
 }
