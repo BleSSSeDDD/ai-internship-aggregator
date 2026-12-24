@@ -196,6 +196,11 @@
   font-size: 13px;
 }
 
+.list-more {
+  display: block;
+  margin: 24px auto 0;
+}
+
 .intern-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));

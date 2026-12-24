@@ -56,7 +56,13 @@
   margin-bottom: 26px;
   flex-wrap: wrap;
   justify-content: center;
-  max-width: 500px;
+  width: min(100%, 500px);
+}
+
+.swipe-view__progress progress {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--green);
 }
 
 .prog-dot {

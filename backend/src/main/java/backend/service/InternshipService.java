@@ -130,8 +130,6 @@ public class InternshipService {
 
     public List<AllTechDTO> getAllTech() {
 
-        log.info("getAllTech complete");
-
         return internshipRepository.getAllTech().stream()
                 .map(AllTechDTO::new)
                 .toList();

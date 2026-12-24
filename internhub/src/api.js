@@ -89,16 +89,19 @@ async function fetchPaged(path, params = {}, signal) {
 
   if (totalPages <= 1) return firstContent;
 
-  const rest = await Promise.all(
-    Array.from({ length: totalPages - 1 }, (_, idx) =>
-      fetchJson(buildUrl(path, { ...params, page: idx + 1, size: 100 }), signal)
-    )
-  );
-
-  return [
-    ...firstContent,
-    ...rest.flatMap((page) => (Array.isArray(page) ? page : page?.content || []).map(normalizeInternship))
-  ];
+  const batchSize = 4;
+  for (let page = 1; page < totalPages; page += batchSize) {
+    const pages = await Promise.all(
+      Array.from({ length: Math.min(batchSize, totalPages - page) }, (_, idx) =>
+        fetchJson(buildUrl(path, { ...params, page: page + idx, size: 100 }), signal)
+      )
+    );
+    for (const data of pages) {
+      const content = Array.isArray(data) ? data : data?.content || [];
+      firstContent.push(...content.map(normalizeInternship));
+    }
+  }
+  return firstContent;
 }
 
 export function fetchInternships(signal) {

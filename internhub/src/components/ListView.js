@@ -4,6 +4,8 @@ import { fetchTechOptions, searchInternships } from '../api';
 import { calculateMatchScore, deadlineMeta, formatSalary, normalizeText, readJson, STORAGE_KEYS, writeJson } from '../utils';
 import './ListView.css';
 
+const pageSize = 24;
+
 const defaultFilters = {
   companyName: '',
   location: '',
@@ -18,6 +20,7 @@ const defaultFilters = {
 export default function ListView({ internships, liked, skipped, toggleLike, markSkipped, onOpenDetails, profileSkills, setProfileSkills }) {
   const [filters, setFilters] = useState(() => ({ ...defaultFilters, ...readJson(STORAGE_KEYS.listFilters, {}) }));
   const [skillsInput, setSkillsInput] = useState(profileSkills.join(', '));
+  const [visibleCount, setVisibleCount] = useState(pageSize);
   const [techOptions, setTechOptions] = useState([]);
   const [backendResults, setBackendResults] = useState(internships);
   const [backendLoading, setBackendLoading] = useState(false);
@@ -122,6 +125,10 @@ export default function ListView({ internships, liked, skipped, toggleLike, mark
       return calculateMatchScore(b.techStack, profileSkills) - calculateMatchScore(a.techStack, profileSkills);
     });
   }, [backendResults, filters.quickText, filters.scope, filters.sortBy, liked, skipped, profileSkills]);
+
+  useEffect(() => {
+    setVisibleCount(pageSize);
+  }, [backendResults, filters.quickText, filters.scope, filters.sortBy]);
 
   const activeBackendFilters = useMemo(() => ([
     filters.companyName ? `Компания: ${filters.companyName}` : '',
@@ -250,7 +257,7 @@ export default function ListView({ internships, liked, skipped, toggleLike, mark
           </div>
 
           <div className="search-shell__footer-actions">
-            <span className="list-counter">Показано <strong>{filtered.length}</strong> из <strong>{backendResults.length}</strong></span>
+            <span className="list-counter">Найдено <strong>{filtered.length}</strong> из <strong>{backendResults.length}</strong></span>
             <button className="btn-link" onClick={resetBackendSearch}>Сбросить всё</button>
           </div>
         </div>
@@ -260,7 +267,7 @@ export default function ListView({ internships, liked, skipped, toggleLike, mark
 
       <div className="intern-grid">
         {filtered.length === 0 && <p className="empty-copy">Ничего не найдено. Измените условия или сбросьте фильтры.</p>}
-        {filtered.map((intern) => {
+        {filtered.slice(0, visibleCount).map((intern) => {
           const color = getColor(intern.companyName);
           const emoji = getEmoji(intern.companyName);
           const isLiked = liked.has(intern.id);
@@ -306,6 +313,11 @@ export default function ListView({ internships, liked, skipped, toggleLike, mark
           );
         })}
       </div>
+      {visibleCount < filtered.length && (
+        <button className="btn-ghost list-more" onClick={() => setVisibleCount((count) => count + pageSize)}>
+          Показать ещё {Math.min(pageSize, filtered.length - visibleCount)}
+        </button>
+      )}
     </div>
   );
 }

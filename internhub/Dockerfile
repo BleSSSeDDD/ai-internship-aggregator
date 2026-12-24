@@ -6,9 +6,7 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
-FROM alpine:latest
-RUN apk add --no-cache python3
-COPY --from=build /app/dist /usr/share/html
-WORKDIR /usr/share/html
+FROM caddy:2
+COPY --from=build /app/dist /srv
 EXPOSE 80
-CMD ["python3", "-m", "http.server", "80"]
+CMD ["caddy", "file-server", "--root", "/srv", "--listen", ":80"]

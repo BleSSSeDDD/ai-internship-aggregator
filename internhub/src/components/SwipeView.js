@@ -70,7 +70,9 @@ export default function SwipeView({
       </div>
 
       <div className="swipe-view__progress">
-        {internships.map((intern) => {
+        {internships.length > 20 ? (
+          <progress aria-label="Просмотрено стажировок" value={progressDone} max={internships.length} />
+        ) : internships.map((intern) => {
           const isDone = liked.has(intern.id) || skipped.has(intern.id);
           const isCurrent = remaining[0]?.id === intern.id;
           return <div key={intern.id} className={`prog-dot ${isDone ? 'done' : isCurrent ? 'current' : ''}`} />;
