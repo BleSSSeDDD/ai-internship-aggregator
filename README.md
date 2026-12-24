@@ -9,6 +9,8 @@ stores them in PostgreSQL and serves the React dashboard.
 
 Requires Docker Compose and [Task](https://taskfile.dev/).
 
+Older PostgreSQL 18 setups used an anonymous volume. Dump the database before recreating the container, then restore it.
+
 ```sh
 cp .env.example .env
 task up-with-model
