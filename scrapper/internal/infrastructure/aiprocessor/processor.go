@@ -89,13 +89,28 @@ func (p *aiProcessor) Process(ctx context.Context, html string, link string) ([]
 		return nil, err
 	}
 
+	valid := internships[:0]
+	for _, in := range internships {
+		if in == nil {
+			continue
+		}
+		in.CompanyName = strings.TrimSpace(in.CompanyName)
+		in.PositionName = strings.TrimSpace(in.PositionName)
+		if in.CompanyName == "" || in.PositionName == "" || in.MinSalary < 0 {
+			continue
+		}
+		in.SourceUrl = link
+		valid = append(valid, in)
+	}
+
 	slog.Info("LLM extracted internships",
 		"url", link,
-		"count", len(internships),
+		"count", len(valid),
+		"skipped", len(internships)-len(valid),
 		"took", time.Since(start).Round(time.Second),
 	)
 
-	return internships, nil
+	return valid, nil
 }
 
 // parseModelOutput ожидает JSON-массив, но модель иногда возвращает одиночный объект.
@@ -138,16 +153,16 @@ func buildPrompt(cleanText, link string) string {
 3. tech_stack должен содержать ТОЛЬКО технологии для этого конкретного направления
 4. position_name должен отражать направление (например: "Стажер-бэкенд разработчик")
 5. НЕ объединяй разные направления в один объект
+6. Если стажировок нет, верни []. Если зарплата не указана, min_salary равна 0.
 
 Пример правильного ответа для страницы с бэкендом и фронтендом:
 [
   {
     "company_name": "имя компании",
-    "source_url": "%s",
     "source_site": "%s",
     "position_name": "должность",
     "tech_stack": ["...", "..."],
-    "min_salary": если не указано, то 0,
+    "min_salary": 0,
     "location": "город или удаленно",
     "internship_dates": "",
     "selection_process": "строкой через запятую все этапы",
@@ -158,11 +173,10 @@ func buildPrompt(cleanText, link string) string {
   },
   {
     "company_name": "...",
-    "source_url": "%s",
     "source_site": "%s",
     "position_name": "...",
     "tech_stack": ["...", "..."],
-    "min_salary": ...,
+    "min_salary": 0,
     "location": "...",
     "internship_dates": "",
     "selection_process": "",
@@ -176,7 +190,7 @@ func buildPrompt(cleanText, link string) string {
 HTML для парсинга:
 %s
 
-ВЕРНИ ТОЛЬКО JSON МАССИВ, НИЧЕГО ДРУГОГО.`, link, link, link, link, cleanText)
+ВЕРНИ ТОЛЬКО JSON МАССИВ, НИЧЕГО ДРУГОГО.`, link, link, cleanText)
 }
 
 // cleanModelResponse срезает обёртку ```json ... ```, которую модель иногда добавляет.

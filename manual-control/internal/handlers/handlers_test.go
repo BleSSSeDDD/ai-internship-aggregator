@@ -82,6 +82,11 @@ func TestSubmitValidation(t *testing.T) {
 		name   string
 		mutate func(url.Values)
 	}{
+		{"blank company", func(f url.Values) { f.Set("company_name", "  ") }},
+		{"blank position", func(f url.Values) { f.Set("position_name", "  ") }},
+		{"negative salary", func(f url.Values) { f.Set("min_salary", "-1") }},
+		{"invalid salary", func(f url.Values) { f.Set("min_salary", "abc") }},
+		{"salary overflow", func(f url.Values) { f.Set("min_salary", "2147483648") }},
 		{"missing company", func(f url.Values) { f.Del("company_name") }},
 		{"missing position", func(f url.Values) { f.Del("position_name") }},
 		{"empty tech stack", func(f url.Values) { f.Set("tech_stack", " , , ") }},
@@ -102,6 +107,16 @@ func TestSubmitValidation(t *testing.T) {
 				t.Errorf("SendInternship called %d times, want 0", pub.calls)
 			}
 		})
+	}
+}
+
+func TestSubmitWithoutSalary(t *testing.T) {
+	pub := &fakePublisher{}
+	form := validForm()
+	form.Del("min_salary")
+	w := postForm(newTestRouter(pub), form)
+	if w.Code != http.StatusOK || pub.calls != 1 || pub.sent.MinSalary != 0 {
+		t.Fatalf("status = %d, sent = %v", w.Code, pub.sent)
 	}
 }
 

@@ -27,13 +27,21 @@ func (h *Handlers) Index(c *gin.Context) {
 }
 
 func (h *Handlers) Submit(c *gin.Context) {
-	minSalary, _ := strconv.Atoi(c.PostForm("min_salary"))
+	var minSalary int64
+	if raw := strings.TrimSpace(c.PostForm("min_salary")); raw != "" {
+		var err error
+		minSalary, err = strconv.ParseInt(raw, 10, 32)
+		if err != nil || minSalary < 0 {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Зарплата должна быть целым числом от 0 до 2147483647"})
+			return
+		}
+	}
 
 	internship := &vacancy.CompanyInternship{
-		CompanyName:            c.PostForm("company_name"),
+		CompanyName:            strings.TrimSpace(c.PostForm("company_name")),
 		SourceUrl:              c.PostForm("source_url"),
 		SourceSite:             c.PostForm("source_site"),
-		PositionName:           c.PostForm("position_name"),
+		PositionName:           strings.TrimSpace(c.PostForm("position_name")),
 		TechStack:              splitTechStack(c.PostForm("tech_stack")),
 		MinSalary:              int32(minSalary),
 		Location:               c.PostForm("location"),

@@ -64,7 +64,7 @@ func TestProcessAcceptsSingleObjectFallback(t *testing.T) {
 }
 
 func TestProcessStripsMarkdownFence(t *testing.T) {
-	srv := fakeOllama(t, "```json\n[{\"company_name\": \"Acme\"}]\n```")
+	srv := fakeOllama(t, "```json\n[{\"company_name\": \"Acme\", \"position_name\": \"QA\"}]\n```")
 	defer srv.Close()
 
 	p := NewAiProcessor(srv.URL, "test-model", time.Second)
@@ -75,6 +75,26 @@ func TestProcessStripsMarkdownFence(t *testing.T) {
 	}
 	if len(got) != 1 {
 		t.Errorf("Process() returned %d internships, want 1", len(got))
+	}
+}
+
+func TestProcessSkipsInvalidInternships(t *testing.T) {
+	srv := fakeOllama(t, `[
+		null, {}, {"company_name":"Acme","position_name":" "},
+		{"company_name":" ","position_name":"QA"},
+		{"company_name":"Acme","position_name":"QA","min_salary":-1},
+		{"company_name":" Acme ","position_name":" Go Intern ","source_url":"https://other.example"}
+	]`)
+	defer srv.Close()
+
+	p := NewAiProcessor(srv.URL, "test-model", time.Second)
+	const link = "https://example.com/jobs"
+	got, err := p.Process(context.Background(), "page", link)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 1 || got[0].CompanyName != "Acme" || got[0].PositionName != "Go Intern" || got[0].SourceUrl != link {
+		t.Fatalf("unexpected internships: %v", got)
 	}
 }
 
