@@ -43,17 +43,20 @@ export function safeArray(value) {
 export function parseDeadline(value) {
   if (!value) return null;
   const raw = String(value).trim();
-  const native = new Date(raw);
-  if (!Number.isNaN(native.getTime())) return native;
-
-  const dotMatch = raw.match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2,4})$/);
-  if (dotMatch) {
-    const [, d, m, y] = dotMatch;
-    const fullYear = y.length === 2 ? `20${y}` : y;
-    const date = new Date(`${fullYear}-${m.padStart(2, '0')}-${d.padStart(2, '0')}T00:00:00`);
-    if (!Number.isNaN(date.getTime())) return date;
+  const local = raw.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{2}|\d{4})$/);
+  const iso = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (local || iso) {
+    const [, year, month, day] = iso || [null, local[3], local[2], local[1]];
+    const y = Number(year.length === 2 ? `20${year}` : year);
+    const date = new Date(y, Number(month) - 1, Number(day));
+    if (date.getFullYear() !== y || date.getMonth() !== Number(month) - 1 || date.getDate() !== Number(day)) {
+      return null;
+    }
+    return date;
   }
-  return null;
+
+  const date = new Date(raw);
+  return Number.isNaN(date.getTime()) ? null : date;
 }
 
 export function formatDeadline(value) {
@@ -65,11 +68,8 @@ export function formatDeadline(value) {
 export function daysUntil(value) {
   const date = value instanceof Date ? value : parseDeadline(value);
   if (!date) return null;
-  const start = new Date();
-  start.setHours(0, 0, 0, 0);
-  const target = new Date(date);
-  target.setHours(0, 0, 0, 0);
-  return Math.ceil((target - start) / 86400000);
+  const day = (d) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+  return (day(date) - day(new Date())) / 86400000;
 }
 
 export function deadlineMeta(value) {
@@ -100,6 +100,10 @@ export function getTopTech(items, limit = 6) {
     .sort((a, b) => b[1] - a[1])
     .slice(0, limit)
     .map(([name, value]) => ({ name, value }));
+}
+
+export function formatSalary(value) {
+  return Number(value) > 0 ? `${Number(value).toLocaleString('ru-RU')} ₽` : 'Не указана';
 }
 
 export function getSalaryStats(items) {

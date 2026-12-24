@@ -1,13 +1,11 @@
 import React from 'react';
 import { getColor, getEmoji } from '../data';
-import { calculateMatchScore, deadlineMeta } from '../utils';
+import { calculateMatchScore, deadlineMeta, formatSalary, getSalaryStats } from '../utils';
 import './LikedView.css';
 
 export default function LikedView({ internships, liked, showToast, toggleLike, onOpenDetails, profileSkills }) {
   const items = internships.filter((item) => liked.has(item.id));
-  const avgSalary = items.length
-    ? Math.round(items.reduce((acc, item) => acc + Number(item.minSalary || 0), 0) / items.length)
-    : 0;
+  const { avg } = getSalaryStats(items);
 
   return (
     <div className="liked-view">
@@ -18,7 +16,7 @@ export default function LikedView({ internships, liked, showToast, toggleLike, o
 
       <div className="liked-stats">
         <div className="stat-pill">Всего <span>{items.length}</span></div>
-        <div className="stat-pill">Средняя зарплата <span>{avgSalary.toLocaleString('ru-RU')} ₽</span></div>
+        <div className="stat-pill">Средняя зарплата <span>{formatSalary(avg)}</span></div>
       </div>
 
       <div className="liked-list">
@@ -42,7 +40,7 @@ export default function LikedView({ internships, liked, showToast, toggleLike, o
                 <div className="liked-info__top">
                   <div>
                     <h3>{intern.positionName}</h3>
-                    <p>{intern.companyName} · {intern.location} · от {(intern.minSalary || 0).toLocaleString('ru-RU')} ₽/мес</p>
+                    <p>{intern.companyName} · {intern.location} · {intern.minSalary > 0 ? `от ${formatSalary(intern.minSalary)}/мес` : 'Зарплата не указана'}</p>
                   </div>
                   <span className="liked-match">{match}%</span>
                 </div>

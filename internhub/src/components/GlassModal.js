@@ -1,5 +1,5 @@
 import React from 'react';
-import { calculateMatchScore, deadlineMeta, formatDeadline, safeArray } from '../utils';
+import { calculateMatchScore, deadlineMeta, formatDeadline, formatSalary, safeArray } from '../utils';
 import './GlassModal.css';
 
 export default function GlassModal({ job, onClose, liked, toggleLike, profileSkills }) {
@@ -31,7 +31,7 @@ export default function GlassModal({ job, onClose, liked, toggleLike, profileSki
           </div>
           <div className="job-modal__hero-card">
             <span>Зарплата</span>
-            <strong>{(job.minSalary || 0).toLocaleString('ru-RU')} ₽</strong>
+            <strong>{formatSalary(job.minSalary)}</strong>
           </div>
           <div className="job-modal__hero-card">
             <span>Дедлайн</span>

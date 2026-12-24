@@ -69,7 +69,7 @@ async function fetchJson(url, signal) {
 }
 
 async function fetchPaged(path, params = {}, signal) {
-  const first = await fetchJson(buildUrl(path, { page: 0, size: 100, ...params }), signal);
+  const first = await fetchJson(buildUrl(path, { ...params, page: 0, size: 100 }), signal);
 
   if (Array.isArray(first)) {
     return first.map(normalizeInternship);
@@ -82,7 +82,7 @@ async function fetchPaged(path, params = {}, signal) {
 
   const rest = await Promise.all(
     Array.from({ length: totalPages - 1 }, (_, idx) =>
-      fetchJson(buildUrl(path, { page: idx + 1, size: 100, ...params }), signal)
+      fetchJson(buildUrl(path, { ...params, page: idx + 1, size: 100 }), signal)
     )
   );
 
@@ -98,8 +98,6 @@ export function fetchInternships(signal) {
 
 export function searchInternships(filters = {}, signal) {
   const params = {
-    page: 0,
-    size: 100,
     companyName: filters.companyName,
     location: filters.location,
     minSalary: filters.minSalary && Number(filters.minSalary) > 0 ? Number(filters.minSalary) : undefined,

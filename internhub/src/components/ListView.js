@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { getColor, getEmoji } from '../data';
 import { fetchTechOptions, searchInternships } from '../api';
-import { calculateMatchScore, deadlineMeta, normalizeText, readJson, STORAGE_KEYS, writeJson } from '../utils';
+import { calculateMatchScore, deadlineMeta, formatSalary, normalizeText, readJson, STORAGE_KEYS, writeJson } from '../utils';
 import './ListView.css';
 
 const defaultFilters = {
@@ -285,7 +285,7 @@ export default function ListView({ internships, liked, skipped, toggleLike, mark
 
               <div className="ic-meta-row">
                 <span>📍 {intern.location || 'Не указана'}</span>
-                <span>💰 от {(intern.minSalary || 0).toLocaleString('ru-RU')} ₽</span>
+                <span>💰 {intern.minSalary > 0 ? `от ${formatSalary(intern.minSalary)}` : 'Зарплата не указана'}</span>
               </div>
               <p className="ic-desc">{intern.description || 'Описание пока не добавлено.'}</p>
 

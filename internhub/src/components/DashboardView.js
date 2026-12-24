@@ -1,5 +1,5 @@
 import React from 'react';
-import { daysUntil, getSalaryStats, getTopTech } from '../utils';
+import { daysUntil, formatSalary, getSalaryStats, getTopTech } from '../utils';
 import './DashboardView.css';
 
 export default function DashboardView({ internships, liked, skipped, history, profileSkills }) {
@@ -14,7 +14,7 @@ export default function DashboardView({ internships, liked, skipped, history, pr
       const days = daysUntil(item.applicationDeadline);
       return days !== null && days >= 0 && days <= 14;
     })
-    .sort((a, b) => (new Date(a.applicationDeadline) - new Date(b.applicationDeadline)))
+    .sort((a, b) => daysUntil(a.applicationDeadline) - daysUntil(b.applicationDeadline))
     .slice(0, 5);
 
   const totalDecisions = liked.size + skipped.size;
@@ -40,8 +40,8 @@ export default function DashboardView({ internships, liked, skipped, history, pr
         </div>
         <div className="summary-card glass-card">
           <span>Средняя зарплата</span>
-          <strong>{stats.avg.toLocaleString('ru-RU')} ₽</strong>
-          <p>Максимум: {stats.max.toLocaleString('ru-RU')} ₽</p>
+          <strong>{formatSalary(stats.avg)}</strong>
+          <p>{stats.max ? `Максимум: ${formatSalary(stats.max)}` : 'Нет данных о зарплате'}</p>
         </div>
         <div className="summary-card glass-card">
           <span>Мой стек</span>

@@ -1,6 +1,6 @@
 import React, { memo, useEffect, useMemo, useRef } from 'react';
 import { getColor, getEmoji } from '../data';
-import { calculateMatchScore, deadlineMeta, safeArray } from '../utils';
+import { calculateMatchScore, deadlineMeta, formatSalary, safeArray } from '../utils';
 import './SwipeCard.css';
 
 const SWIPE_THRESHOLD = 110;
@@ -166,7 +166,7 @@ function SwipeCard({ intern, isTop, flying, onSwipe, stackIndex, onOpenDetails, 
         <div className="card-meta">
           <div className="meta-item">
             <div className="meta-label">💰 Зарплата</div>
-            <div className="meta-value meta-salary">{(intern.minSalary || 0).toLocaleString('ru-RU')} ₽</div>
+            <div className="meta-value meta-salary">{formatSalary(intern.minSalary)}</div>
           </div>
           <div className="meta-item">
             <div className="meta-label">📍 Локация</div>
