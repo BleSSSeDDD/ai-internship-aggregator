@@ -23,7 +23,7 @@ public class CompanyEntity {
     @Column(name = "company_name", unique = true, nullable = false)
     private String companyName;
 
-    @Column(name = "source_url")
+    @Column(name = "source_url", length = 8192)
     private String sourceUrl;
 
     @Column(name = "source_site")

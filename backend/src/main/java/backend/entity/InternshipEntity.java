@@ -45,7 +45,7 @@ public class InternshipEntity {
     @Column(name = "internship_dates")
     private String internshipDates;
 
-    @Column(name = "selection_process")
+    @Column(name = "selection_process", length = 8192)
     private String selectionProcess;
 
     @Column(name = "description", columnDefinition = "text")

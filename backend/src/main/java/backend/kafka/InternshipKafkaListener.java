@@ -28,20 +28,23 @@ public class InternshipKafkaListener {
         List<CompanyInternship> internships = new ArrayList<>();
 
         for (byte[] payload : payloads) {
+            if (payload == null) {
+                continue;
+            }
+
             try {
                 CompanyInternship internship = CompanyInternship.parseFrom(payload);
 
-                if (internship == null || internship.getPositionName().isEmpty()) {
-                    log.warn("Received invalid internship data: {}", internship);
+                if (internship.getCompanyName().isBlank() || internship.getPositionName().isBlank()
+                        || internship.getMinSalary() < 0) {
+                    log.warn("Skipping internship with missing company, position or invalid salary");
                     continue;
                 }
 
                 internships.add(internship);
 
             } catch (InvalidProtocolBufferException e) {
-                log.error("Failed to parse Protobuf message", e);
-            } catch (Exception e) {
-                log.error("Unexpected error processing message", e);
+                log.warn("Skipping invalid Protobuf message: {}", e.getMessage());
             }
         }
 
