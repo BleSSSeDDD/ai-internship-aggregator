@@ -24,9 +24,19 @@ public interface InternshipRepository extends JpaRepository<InternshipEntity, UU
 
     Page<InternshipEntity> findAll(Pageable pageable);
 
+    // Each index lookup skips all internships with the same technology.
     @Query(value = """
-    SELECT DISTINCT technology from internship_tech_stack order by technology
-        """, nativeQuery = true)
+            WITH RECURSIVE tech(name) AS (
+                SELECT min(technology) FROM internship_tech_stack
+                UNION ALL
+                SELECT (SELECT min(technology) FROM internship_tech_stack WHERE technology > tech.name)
+                FROM tech WHERE name IS NOT NULL
+            )
+            SELECT name FROM tech WHERE name IS NOT NULL
+            UNION ALL
+            SELECT NULL WHERE EXISTS (SELECT 1 FROM internship_tech_stack WHERE technology IS NULL)
+            ORDER BY name
+            """, nativeQuery = true)
     List<String> getAllTech();
 
 }

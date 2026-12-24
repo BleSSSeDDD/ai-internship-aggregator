@@ -20,7 +20,7 @@ The first run downloads `qwen2.5:3b`. To try the pipeline without waiting
 for a scrape, add a listing in the [admin panel](http://localhost:2228)
 and check the [dashboard](http://localhost:8081).
 
-`k6 run tests/load.js` writes test listings. Local 10 VUs/30s, 643 req/s, HTTP p95 9.6ms, form-to-search p95 174ms, 0 errors.
+`k6 run tests/load.js` writes listings. Local p95 vs `57917c5` (15 VUs, 16k listings) · `/tech` 28.7→8.0ms, form-to-search 184→111ms.
 [Worker](scrapper/cmd/worker/load_test.go) · 30 pages/30s, mock Ollama.
 
 - [Kafka UI](http://localhost:8088) shows messages on the `internships` topic.

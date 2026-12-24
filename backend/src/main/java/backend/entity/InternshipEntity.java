@@ -32,7 +32,11 @@ public class InternshipEntity {
     private String sourceUrl;
 
     @ElementCollection
-    @CollectionTable(name = "internship_tech_stack", joinColumns = @JoinColumn(name = "internship_id"))
+    @CollectionTable(name = "internship_tech_stack", joinColumns = @JoinColumn(name = "internship_id"),
+            indexes = {
+                    @Index(name = "idx_stack_internship", columnList = "internship_id"),
+                    @Index(name = "idx_stack_tech", columnList = "technology")
+            })
     @Column(name = "technology")
     private Set<String> techStack = new HashSet<>();
 
