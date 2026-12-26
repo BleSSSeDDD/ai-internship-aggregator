@@ -38,7 +38,7 @@ export default function GlassModal({ job, onClose, liked, toggleLike, profileSki
 
         <div className="job-modal__hero">
           <div className="job-modal__hero-card">
-            <span>Match score</span>
+            <span>Совпадение навыков</span>
             <strong>{score}%</strong>
           </div>
           <div className="job-modal__hero-card">

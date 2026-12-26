@@ -10,7 +10,7 @@ export default function HistoryView({ internships, skipped, history, restoreSkip
   return (
     <div className="history-view">
       <div className="history-view__header">
-        <h1 className="section-title">🕓 История и пропуски</h1>
+        <h1 className="section-title">История и пропуски</h1>
         <p className="section-subtitle">Пропущенные вакансии можно вернуть в свайпы. История действий тоже хранится локально.</p>
       </div>
 

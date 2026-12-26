@@ -10,7 +10,7 @@ export default function LikedView({ internships, liked, showToast, toggleLike, o
   return (
     <div className="liked-view">
       <div className="liked-view__header">
-        <h1 className="section-title">❤️ Избранное</h1>
+        <h1 className="section-title">Избранное</h1>
         <p className="section-subtitle">Здесь собраны сохранённые стажировки.</p>
       </div>
 

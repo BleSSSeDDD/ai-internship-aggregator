@@ -22,7 +22,7 @@ export default function DashboardView({ internships, liked, skipped, profileSkil
   return (
     <div className="dashboard-view">
       <div className="dashboard-view__header">
-        <h1 className="section-title">📊 Dashboard</h1>
+        <h1 className="section-title">Аналитика стажировок</h1>
         <p className="section-subtitle">Зарплаты, технологии и ближайшие сроки подачи заявок.</p>
       </div>
 
@@ -51,8 +51,8 @@ export default function DashboardView({ internships, liked, skipped, profileSkil
 
       <div className="dashboard-grid">
         <section className="dashboard-panel glass-card">
-          <h2>Воронка решений</h2>
-          <div className="funnel-ring" style={{ '--liked': `${likedPercent}%` }}>
+          <h2>Решения по стажировкам</h2>
+          <div className="funnel-ring" style={{ '--liked': `${likedPercent}%`, '--skipped': totalDecisions ? 'var(--red)' : 'var(--border)' }}>
             <div>
               <strong>{likedPercent}%</strong>
               <span>в избранном</span>
@@ -61,7 +61,7 @@ export default function DashboardView({ internships, liked, skipped, profileSkil
           <div className="funnel-legend">
             <span><i className="liked" /> Лайки: {likedItems.length}</span>
             <span><i className="skipped" /> Пропуски: {skippedItems.length}</span>
-            <span><i className="neutral" /> Всего действий: {totalDecisions}</span>
+            <span><i className="neutral" /> Всего: {totalDecisions}</span>
           </div>
         </section>
 

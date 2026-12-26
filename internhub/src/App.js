@@ -238,11 +238,13 @@ export default function App() {
         notificationsEnabled={notificationsEnabled}
       />
 
-      <div className="quick-actions">
-        {quickStats.map(([label, value]) => (
-          <div key={label} className="quick-pill">{label}<strong>{value}</strong></div>
-        ))}
-      </div>
+      {view !== 'swipe' && view !== 'dashboard' && (
+        <div className="quick-actions">
+          {quickStats.map(([label, value]) => (
+            <div key={label} className="quick-pill">{label}<strong>{value}</strong></div>
+          ))}
+        </div>
+      )}
 
       <main className="app-main">
         {view === 'swipe' && (

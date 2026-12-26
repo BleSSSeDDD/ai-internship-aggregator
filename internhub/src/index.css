@@ -10,7 +10,7 @@
   --red: #FF6B6B;
   --dark: #0D0D1A;
   --card: rgba(22, 22, 58, 0.82);
-  --card-strong: rgba(22, 22, 58, 0.96);
+  --card-strong: #16163A;
   --border: rgba(255, 255, 255, 0.08);
   --text: #F0F0FF;
   --muted: #9A9ABB;
@@ -22,8 +22,12 @@
 
 body[data-theme='light'] {
   --dark: #F6F8FF;
+  --green: #007A52;
+  --cyan: #006C93;
+  --yellow: #9C5300;
+  --red: #B53042;
   --card: rgba(255, 255, 255, 0.78);
-  --card-strong: rgba(255,255,255,0.94);
+  --card-strong: #fff;
   --border: rgba(20, 30, 60, 0.08);
   --text: #101426;
   --muted: #5E647A;
@@ -69,6 +73,8 @@ a { color: inherit; text-decoration: none; }
 }
 
 .section-title {
+  margin: 0;
+  width: fit-content;
   font-size: 28px;
   font-weight: 900;
   letter-spacing: -1px;
@@ -79,7 +85,7 @@ a { color: inherit; text-decoration: none; }
 
 .section-subtitle {
   color: var(--muted);
-  margin-top: 6px;
+  margin: 8px 0 0;
   font-size: 14px;
 }
 

@@ -14,7 +14,7 @@
   box-shadow: var(--shadow);
   overflow: hidden;
   user-select: none;
-  touch-action: none;
+  touch-action: pan-y;
   transition: transform 0.26s cubic-bezier(.22, 1, .36, 1), filter 0.25s ease, box-shadow 0.25s ease;
   transform: translate3d(var(--drag-x), calc(var(--stack-y) + var(--drag-y)), 0) rotate(var(--drag-rotate)) scale(var(--stack-scale));
   will-change: transform;
@@ -70,7 +70,8 @@
 .company-row {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
+  min-width: 0;
 }
 
 .company-logo {
@@ -87,6 +88,9 @@
 }
 
 .company-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--muted);
   font-size: 12px;
   text-transform: uppercase;
@@ -95,10 +99,15 @@
 }
 
 .position-name {
-  font-size: 24px;
-  line-height: 1.1;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: 23px;
+  line-height: 1.15;
   font-weight: 900;
-  margin-top: 4px;
+  margin-top: 14px;
 }
 
 .card-details-btn {
@@ -138,6 +147,11 @@
 }
 
 .meta-value {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
   font-size: 14px;
   font-weight: 700;
 }
@@ -185,7 +199,8 @@
 }
 
 .card-desc {
-  margin: 18px 0 16px;
+  overflow-wrap: anywhere;
+  margin: 14px 0;
   color: var(--muted);
   font-size: 14px;
   line-height: 1.65;
@@ -197,12 +212,17 @@
 
 .tech-stack {
   display: flex;
+  flex-shrink: 0;
   flex-wrap: wrap;
   gap: 8px;
   margin-top: auto;
 }
 
 .tech-tag {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font-size: 11px;
   font-weight: 800;
   padding: 6px 10px;
@@ -230,5 +250,12 @@
 
 @media (max-width: 560px) {
   .position-name { font-size: 20px; }
-  .card-meta { grid-template-columns: 1fr; }
+  .card-content { padding: 16px; }
+  .company-logo { width: 40px; height: 40px; font-size: 20px; }
+  .card-details-btn { padding: 9px 10px; font-size: 13px; }
+  .card-divider { margin: 12px 0; }
+  .card-meta { gap: 8px; }
+  .meta-item { padding: 10px; }
+  .meta-value { font-size: 13px; }
+  .card-desc { -webkit-line-clamp: 3; }
 }

@@ -11,6 +11,7 @@
 }
 
 .job-modal {
+  overflow-wrap: anywhere;
   width: min(920px, 100%);
   max-height: min(88vh, 860px);
   overflow: auto;
@@ -160,7 +161,10 @@ body[data-theme='light'] .job-modal {
 }
 
 @media (max-width: 720px) {
+  .modal-backdrop { padding: 12px; }
   .job-modal { padding: 20px; }
+  .job-modal__header h2 { font-size: 22px; padding-right: 50px; }
+  .job-modal__actions { justify-content: flex-start; }
   .job-modal__hero, .job-modal__grid { grid-template-columns: 1fr; }
   .job-modal__header { flex-direction: column; padding-right: 0; }
 }

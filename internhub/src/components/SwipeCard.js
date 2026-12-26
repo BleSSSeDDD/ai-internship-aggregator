@@ -133,6 +133,7 @@ function SwipeCard({ intern, isTop, flying, onSwipe, stackIndex, onOpenDetails, 
   return (
     <div
       ref={cardRef}
+      aria-hidden={!isTop}
       className={`swipe-card ${flyClass}`}
       style={{
         filter: `brightness(${brightness})`,
@@ -152,15 +153,13 @@ function SwipeCard({ intern, isTop, flying, onSwipe, stackIndex, onOpenDetails, 
       <div className="card-content">
         <div className="company-row">
           <div className="company-logo" style={{ background: color }}>{emoji}</div>
-          <div>
-            <div className="company-name">{intern.companyName}</div>
-            <div className="position-name">{intern.positionName}</div>
-          </div>
-          <button className="card-details-btn" onClick={(e) => { e.stopPropagation(); onOpenDetails(intern); }}>
+          <div className="company-name">{intern.companyName}</div>
+          <button className="card-details-btn" disabled={!isTop} onClick={() => onOpenDetails(intern)}>
             Подробнее
           </button>
         </div>
 
+        <div className="position-name">{intern.positionName}</div>
         <div className="card-divider" />
 
         <div className="card-meta">
@@ -184,7 +183,7 @@ function SwipeCard({ intern, isTop, flying, onSwipe, stackIndex, onOpenDetails, 
 
         <div className="match-row">
           <div className="match-pill">
-            <span>Match score</span>
+            <span>Совпадение навыков</span>
             <strong>{matchScore}%</strong>
           </div>
           <div className="match-bar">

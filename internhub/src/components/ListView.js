@@ -19,6 +19,7 @@ const defaultFilters = {
 
 export default function ListView({ internships, liked, skipped, toggleLike, markSkipped, onOpenDetails, profileSkills, setProfileSkills }) {
   const [filters, setFilters] = useState(() => ({ ...defaultFilters, ...readJson(STORAGE_KEYS.listFilters, {}) }));
+  const [appliedFilters, setAppliedFilters] = useState(defaultFilters);
   const [skillsInput, setSkillsInput] = useState(profileSkills.join(', '));
   const [visibleCount, setVisibleCount] = useState(pageSize);
   const [techOptions, setTechOptions] = useState([]);
@@ -67,6 +68,7 @@ export default function ListView({ internships, liked, skipped, toggleLike, mark
 
       if (requestIdRef.current !== requestId) return;
       setBackendResults(data);
+      setAppliedFilters(filters);
     } catch (error) {
       if (requestIdRef.current !== requestId || error?.name === 'AbortError') return;
       setBackendError(error.message || 'Не удалось выполнить поиск');
@@ -95,6 +97,7 @@ export default function ListView({ internships, liked, skipped, toggleLike, mark
     setBackendError('');
     setBackendResults(internships);
     setFilters(defaultFilters);
+    setAppliedFilters(defaultFilters);
   };
 
   const filtered = useMemo(() => {
@@ -130,12 +133,12 @@ export default function ListView({ internships, liked, skipped, toggleLike, mark
     setVisibleCount(pageSize);
   }, [backendResults, filters.quickText, filters.scope, filters.sortBy]);
 
-  const activeBackendFilters = useMemo(() => ([
-    filters.companyName ? `Компания: ${filters.companyName}` : '',
-    filters.location ? `Локация: ${filters.location}` : '',
-    filters.tech ? `Технология: ${filters.tech}` : '',
-    Number(filters.minSalary || 0) > 0 ? `От ${Number(filters.minSalary).toLocaleString('ru-RU')} ₽` : ''
-  ].filter(Boolean)), [filters.companyName, filters.location, filters.tech, filters.minSalary]);
+  const activeBackendFilters = [
+    appliedFilters.companyName ? `Компания: ${appliedFilters.companyName}` : '',
+    appliedFilters.location ? `Локация: ${appliedFilters.location}` : '',
+    appliedFilters.tech ? `Технология: ${appliedFilters.tech}` : '',
+    appliedFilters.minSalary > 0 ? `От ${Number(appliedFilters.minSalary).toLocaleString('ru-RU')} ₽` : ''
+  ].filter(Boolean);
 
   const saveSkills = () => {
     const next = skillsInput.split(',').map((value) => value.trim()).filter(Boolean);
@@ -151,7 +154,10 @@ export default function ListView({ internships, liked, skipped, toggleLike, mark
         </div>
       </div>
 
-      <div className="search-shell glass-card">
+      <form className="search-shell glass-card" onSubmit={(event) => {
+        event.preventDefault();
+        runBackendSearch();
+      }}>
         <div className="search-shell__row search-shell__row--main">
           <div className="search-field search-field--grow">
             <label>Компания</label>
@@ -187,10 +193,10 @@ export default function ListView({ internships, liked, skipped, toggleLike, mark
           </div>
 
           <div className="search-actions">
-            <button className="btn-primary" onClick={runBackendSearch} disabled={backendLoading}>
+            <button type="submit" className="btn-primary" disabled={backendLoading}>
               {backendLoading ? 'Ищу...' : 'Найти'}
             </button>
-            <button className="btn-ghost" onClick={() => setFilters((prev) => ({ ...prev, advancedOpen: !prev.advancedOpen }))}>
+            <button type="button" className="btn-ghost" onClick={() => setFilters((prev) => ({ ...prev, advancedOpen: !prev.advancedOpen }))}>
               {filters.advancedOpen ? 'Скрыть поиск' : 'Другие параметры'}
             </button>
           </div>
@@ -229,7 +235,7 @@ export default function ListView({ internships, liked, skipped, toggleLike, mark
             <div className="search-field">
               <label>Сортировка</label>
               <select value={filters.sortBy} onChange={(e) => setFilters((prev) => ({ ...prev, sortBy: e.target.value }))}>
-                <option value="match">По match score</option>
+                <option value="match">По навыкам</option>
                 <option value="salary">По зарплате</option>
                 <option value="company">По компании</option>
                 <option value="title">По названию</option>
@@ -239,8 +245,18 @@ export default function ListView({ internships, liked, skipped, toggleLike, mark
             <div className="search-field search-field--skills">
               <label>Мой стек</label>
               <div className="skills-row">
-                <input value={skillsInput} onChange={(e) => setSkillsInput(e.target.value)} placeholder="React, Java, Spring, Kafka" />
-                <button onClick={saveSkills}>Сохранить</button>
+                <input
+                  value={skillsInput}
+                  onChange={(e) => setSkillsInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      saveSkills();
+                    }
+                  }}
+                  placeholder="React, Java, Spring, Kafka"
+                />
+                <button type="button" onClick={saveSkills}>Сохранить</button>
               </div>
             </div>
           </div>
@@ -257,13 +273,16 @@ export default function ListView({ internships, liked, skipped, toggleLike, mark
           </div>
 
           <div className="search-shell__footer-actions">
-            <span className="list-counter">Найдено <strong>{filtered.length}</strong> из <strong>{backendResults.length}</strong></span>
-            <button className="btn-link" onClick={resetBackendSearch}>Сбросить всё</button>
+            <span className="list-counter">
+              Найдено <strong>{filtered.length}</strong>
+              {filtered.length < backendResults.length && <> из <strong>{backendResults.length}</strong></>}
+            </span>
+            <button type="button" className="btn-link" onClick={resetBackendSearch}>Сбросить всё</button>
           </div>
         </div>
 
         {backendError && <div className="search-error">{backendError}</div>}
-      </div>
+      </form>
 
       <div className="intern-grid">
         {filtered.length === 0 && <p className="empty-copy">Ничего не найдено. Измените условия или сбросьте фильтры.</p>}
@@ -283,7 +302,7 @@ export default function ListView({ internships, liked, skipped, toggleLike, mark
                   <div className="ic-title">{intern.positionName}</div>
                   <div className="ic-company">{intern.companyName}</div>
                 </div>
-                <span className="ic-match">{match}%</span>
+                <span className="ic-match" title="Совпадение навыков">{match}%</span>
               </div>
 
               <div className="ic-meta-row">
@@ -301,10 +320,10 @@ export default function ListView({ internships, liked, skipped, toggleLike, mark
 
                 <div className="ic-actions">
                   <button className="ic-action-btn" onClick={() => onOpenDetails(intern)}>Подробнее</button>
-                  <button className={`ic-like-btn ${isLiked ? 'liked' : ''}`} onClick={() => toggleLike(intern.id, intern.positionName)}>
+                  <button aria-label={isLiked ? 'Убрать из избранного' : 'Добавить в избранное'} className={`ic-like-btn ${isLiked ? 'liked' : ''}`} onClick={() => toggleLike(intern.id, intern.positionName)}>
                     {isLiked ? '❤️' : '🤍'}
                   </button>
-                  <button className={`ic-like-btn ${isSkipped ? 'skipped' : ''}`} onClick={() => markSkipped(intern.id, intern.positionName)}>
+                  <button aria-label="Пропустить" className={`ic-like-btn ${isSkipped ? 'skipped' : ''}`} onClick={() => markSkipped(intern.id, intern.positionName)}>
                     ⏭
                   </button>
                 </div>

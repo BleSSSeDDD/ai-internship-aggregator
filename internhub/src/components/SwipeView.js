@@ -110,7 +110,6 @@ export default function SwipeView({
 
       <div className="swipe-view__hint">
         <span>← В историю</span>
-        <span>Открыть карточку — подробнее</span>
         <span>В избранное →</span>
       </div>
     </div>

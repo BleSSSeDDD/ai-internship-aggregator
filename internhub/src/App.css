@@ -7,7 +7,6 @@
 .app-main {
   position: relative;
   z-index: 1;
-  padding-bottom: 56px;
 }
 
 .quick-actions {
@@ -38,18 +37,31 @@
 
 .app-footer-note {
   max-width: 1180px;
-  margin: 18px auto 0;
-  padding: 0 24px;
+  margin: 0 auto;
+  padding: 0 24px 24px;
   color: var(--muted);
   font-size: 12px;
+}
+
+@media (max-width: 460px) {
+  .quick-actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    text-align: center;
+  }
 }
 
 @media (max-width: 680px) {
   .quick-actions {
     padding: 0 16px;
+    gap: 6px;
+  }
+
+  .quick-pill {
+    padding: 7px 10px;
   }
 
   .app-footer-note {
-    padding: 0 16px;
+    padding: 0 16px 16px;
   }
 }

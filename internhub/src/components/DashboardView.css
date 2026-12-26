@@ -62,7 +62,7 @@
   place-items: center;
   background:
     radial-gradient(circle at center, var(--card-strong) 0 54%, transparent 55% 100%),
-    conic-gradient(var(--green) 0 var(--liked), rgba(255,255,255,0.08) var(--liked) 100%);
+    conic-gradient(var(--green) 0 var(--liked), var(--skipped) var(--liked) 100%);
 }
 
 .funnel-ring > div {
@@ -119,6 +119,7 @@
 }
 
 .bar-label {
+  overflow-wrap: anywhere;
   font-size: 12px;
   color: var(--muted);
   font-weight: 700;
@@ -172,6 +173,7 @@
 }
 
 .upcoming-item span {
+  white-space: nowrap;
   font-weight: 900;
   color: var(--yellow);
 }
