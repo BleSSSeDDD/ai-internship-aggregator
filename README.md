@@ -1,9 +1,21 @@
 # AI Internship Aggregator
 
-A Go worker reads [career pages](scrapper/config/sites.txt) every six hours.
-Ollama extracts internship listings from the page text. The worker sends them
-to Kafka as [Protobuf messages](proto/vacancy.proto). A Spring Boot service
-stores them in PostgreSQL and serves the React dashboard.
+InternHub collects internships from [company career pages](scrapper/config/sites.txt).
+Filter by location, pay or tech stack, swipe right to save a role and track application deadlines.
+
+![InternHub catalog with three sample internships filtered by minimum salary](docs/screenshots/catalog.png)
+
+<details>
+<summary>Mobile view and dashboard · sample listings</summary>
+
+<img src="docs/screenshots/swipe-mobile.png" width="29%" alt="Swipe card with salary, deadline and skill match">
+<img src="docs/screenshots/dashboard.png" width="68%" alt="Dashboard with salaries, popular technologies and upcoming deadlines">
+
+</details>
+
+Every six hours a Go worker fetches the pages and uses Ollama to extract listings.
+It sends [Protobuf messages](proto/vacancy.proto) through Kafka to a Spring Boot
+service that stores them in PostgreSQL and serves the React app.
 
 ## Run locally
 
